@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Check if user is an admin via Custom Claims
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    // Check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    match /users/{userId} {
+      // User can read their own profile, Admins can read all profiles
+      allow read: if isAuth() && (request.auth.uid == userId || isAdmin());
+      
+      // User can only create their profile with limits at 0. Admin can do anything.
+      allow create: if isAuth() && request.auth.uid == userId 
+                    && request.resource.data.formLimit == 0 
+                    && request.resource.data.requestLimitPerForm == 0;
+      
+      allow update, delete: if isAdmin();
+    }
+
+    match /forms/{formId} {
+      // User can read, update, delete their own forms
+      allow read, update, delete: if isAuth() && resource.data.userId == request.auth.uid;
+      
+      // User can create a form for themselves
+      allow create: if isAuth() && request.resource.data.userId == request.auth.uid;
+    }
+
+    match /submissions/{submissionId} {
+      // User can read a submission if they own the parent form
+      // Note: The query must filter by formId, and this checks the form's owner.
+      allow read: if isAuth() && get(/databases/$(database)/documents/forms/$(resource.data.formId)).data.userId == request.auth.uid;
+      
+      // Submissions are created via Webhook (Admin SDK), so no client write access needed
+      allow write: if false;
+    }
+  }
+}
