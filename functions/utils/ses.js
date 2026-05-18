@@ -153,7 +153,7 @@ async function sendSubmissionEmail(formData, submissionData) {
           Data: textBody
         }
       },
-      Subject: { Data: formData.emailSubject || `[Inform] New Data: ${formData.name}` },
+      Subject: { Data: formData.emailSubject || `New Lead: ${formData.name}` },
     },
     Source: process.env.SENDER_EMAIL || "notifications@inform.bythub.in",
     ...(replyToAddresses ? { ReplyToAddresses: replyToAddresses } : {})
