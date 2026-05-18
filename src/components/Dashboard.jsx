@@ -332,9 +332,55 @@ const Dashboard = () => {
               </section>
 
               <section>
+                <div className="mb-6">
+                  <h3 className="text-xs font-black tracking-[0.2em] text-white uppercase mb-2">4. Custom API Endpoint</h3>
+                  <p className="text-[10px] text-neutral-600 font-medium leading-relaxed uppercase tracking-tight">Direct endpoint for custom integrations. Supports JSON payloads and requires formId.</p>
+                </div>
+                <div className="flex gap-1 bg-white/[0.02] border border-white/5 p-1 mb-4">
+                  <div className="flex-1 p-5 text-[10px] font-mono text-neutral-500 truncate tracking-tighter self-center">
+                    {`https://api-inform.bythub.in/?formId=${settingsForm.id}`}
+                  </div>
+                  <button
+                    onClick={() => {
+                      const url = `https://api-inform.bythub.in/?formId=${settingsForm.id}`;
+                      navigator.clipboard.writeText(url);
+                    }}
+                    className="bg-white text-black px-8 text-[9px] font-black tracking-[0.2em] hover:bg-neutral-200 transition-all uppercase"
+                  >
+                    Copy Link
+                  </button>
+                </div>
+                <div className="bg-black/40 border border-white/5 p-6 rounded-sm relative group">
+                  <div className="flex justify-between items-center mb-4">
+                    <div className="text-[8px] font-black text-neutral-700 uppercase tracking-widest">cURL Instruction</div>
+                    <button 
+                      onClick={() => {
+                        const curl = `curl -X POST "https://api-inform.bythub.in/?formId=${settingsForm.id}" \\
+     -H "Content-Type: application/json" \\
+     -d '{"name": "John Doe", "email": "john@example.com", "message": "Hello!"}'`;
+                        navigator.clipboard.writeText(curl);
+                      }}
+                      className="text-[8px] font-black px-3 py-1 uppercase tracking-widest text-neutral-500 hover:text-white transition-colors"
+                    >
+                      Copy cURL
+                    </button>
+                  </div>
+                  <pre className="text-[10px] font-mono text-neutral-400 overflow-x-auto custom-scrollbar leading-relaxed">
+{`curl -X POST "https://api-inform.bythub.in/?formId=${settingsForm.id}" \\
+     -H "Content-Type: application/json" \\
+     -d '{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "message": "Hello!"
+}'`}
+                  </pre>
+                </div>
+              </section>
+
+              <section>
                 <div className="mb-6 flex justify-between items-center">
                   <div>
-                    <h3 className="text-xs font-black tracking-[0.2em] text-white uppercase mb-2">4. Email Recipients</h3>
+                    <h3 className="text-xs font-black tracking-[0.2em] text-white uppercase mb-2">5. Email Recipients</h3>
                     <p className="text-[10px] text-neutral-600 font-medium leading-relaxed uppercase tracking-tight">Who should receive an email when this form is submitted?</p>
                   </div>
                 </div>

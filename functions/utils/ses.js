@@ -19,7 +19,7 @@ async function sendSubmissionEmail(formData, submissionData) {
       },
       Subject: { Data: formData.emailSubject || `[Inform] New Data: ${formData.name}` },
     },
-    Source: "submission-forms@bythub.in",
+    Source: process.env.SENDER_EMAIL || "notifications@inform.bythub.in",
   };
 
   return sesClient.send(new SendEmailCommand(params));
