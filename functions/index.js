@@ -1,5 +1,6 @@
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onTaskDispatched } = require("firebase-functions/v2/tasks");
+const { logger } = require("firebase-functions");
 const { db, auth } = require("./config");
 
 const { handleWebhook } = require("./handlers/webhook");
@@ -22,10 +23,16 @@ exports.emailQueueWorker = onTaskDispatched(
   async (request) => {
     const payload = request.data;
     if (!payload || !payload.formId) {
-      console.error("Task payload missing formId.");
+      logger.error("Task payload missing formId.", { hasPayload: !!payload });
       return;
     }
     
+    logger.info("Task worker invoked", {
+      formId: payload.formId,
+      submissionId: payload.submissionId,
+      hasData: !!payload.data,
+    });
+
     // Process the submission payload instantly
     await processSingleSubmission(payload);
   }

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
-import { auth } from './firebase';
+import { auth, trackClientError } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
 // Helper to protect routes
@@ -33,6 +33,23 @@ const ProtectedRoute = ({ children }) => {
 };
 
 const App = () => {
+  useEffect(() => {
+    const onWindowError = (event) => {
+      trackClientError('window_error', event?.message || event?.error?.message);
+    };
+    const onUnhandledRejection = (event) => {
+      trackClientError('unhandled_rejection', event?.reason?.message || String(event?.reason));
+    };
+
+    window.addEventListener('error', onWindowError);
+    window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+    return () => {
+      window.removeEventListener('error', onWindowError);
+      window.removeEventListener('unhandledrejection', onUnhandledRejection);
+    };
+  }, []);
+
   return (
     <Router>
       <Routes>

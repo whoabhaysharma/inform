@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { auth } from '../firebase';
+import { auth, trackEvent, trackClientError } from '../firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 const LandingPage = () => {
@@ -8,10 +8,13 @@ const LandingPage = () => {
 
   const handleLogin = async () => {
     try {
+      trackEvent('login_attempt', { provider: 'google' });
       await signInWithPopup(auth, new GoogleAuthProvider());
+      trackEvent('login_success', { provider: 'google' });
       navigate('/app');
     } catch (error) {
       console.error("Login failed", error);
+      trackClientError('login_failed', error?.message);
     }
   };
 
