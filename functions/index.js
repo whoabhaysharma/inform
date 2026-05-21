@@ -1,21 +1,35 @@
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
-const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { onTaskDispatched } = require("firebase-functions/v2/tasks");
 const { db, auth } = require("./config");
 
 const { handleWebhook } = require("./handlers/webhook");
-const { processSubmissions } = require("./handlers/processor");
+const { processSingleSubmission } = require("./handlers/processor");
 
 // ⚡ WEBHOOK HANDLER
 exports.webhookHandler = onRequest({ cors: true, invoker: 'public' }, handleWebhook);
 
-// ⚙️ BACKGROUND PROCESSOR
-exports.emailDispatcher = onSchedule("every 1 minutes", async (event) => {
-  try {
-    await processSubmissions();
-  } catch (error) {
-    console.error("Dispatcher Error:", error);
+// ⚙️ TASK QUEUE WORKER (Cloud Tasks triggered, rate-limited and auto-retrying)
+exports.emailQueueWorker = onTaskDispatched(
+  {
+    retryConfig: {
+      maxAttempts: 5,
+      minBackoffSeconds: 10,
+    },
+    rateLimits: {
+      maxConcurrentDispatches: 10, // Safeguards SES from sudden rate limit spikes
+    },
+  },
+  async (request) => {
+    const payload = request.data;
+    if (!payload || !payload.formId) {
+      console.error("Task payload missing formId.");
+      return;
+    }
+    
+    // Process the submission payload instantly
+    await processSingleSubmission(payload);
   }
-});
+);
 
 
 // 🛡️ ADMIN FUNCTIONS
