@@ -34,6 +34,7 @@ const Dashboard = () => {
   const [lastDoc, setLastDoc] = useState(null);
   const [emailInput, setEmailInput] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('all');
+  const [selectedSubmission, setSelectedSubmission] = useState(null);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
@@ -175,6 +176,10 @@ const Dashboard = () => {
 
   if (!user || !userProfile) return null;
 
+  const totalSubmissions = forms.reduce((sum, form) => sum + (form.submissionCount || 0), 0);
+  const totalCapacity = (userProfile.requestLimitPerForm || 0) * forms.length;
+  const usagePct = totalCapacity > 0 ? Math.min((totalSubmissions / totalCapacity) * 100, 100) : 0;
+
   return (
     <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black font-sans antialiased">
       <nav className="px-12 py-10 flex justify-between items-center border-b border-white/5">
@@ -213,6 +218,21 @@ const Dashboard = () => {
             + Create New Form
           </button>
         </header>
+
+        <section className="mb-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="border border-white/10 p-6 bg-white/[0.01]">
+            <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-500 font-black">Total Forms</p>
+            <p className="text-3xl font-bold mt-3">{forms.length}</p>
+          </div>
+          <div className="border border-white/10 p-6 bg-white/[0.01]">
+            <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-500 font-black">Total Submissions</p>
+            <p className="text-3xl font-bold mt-3">{totalSubmissions.toLocaleString()}</p>
+          </div>
+          <div className="border border-white/10 p-6 bg-white/[0.01]">
+            <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-500 font-black">Overall Utilization</p>
+            <p className="text-3xl font-bold mt-3">{usagePct.toFixed(1)}%</p>
+          </div>
+        </section>
 
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {forms.map(form => {
@@ -465,6 +485,7 @@ const Dashboard = () => {
                     {Array.from(new Set(submissions.flatMap(s => Object.keys(s.data || {})))).map(h => (
                       <th key={h} className="px-8 py-5 text-[10px] font-black tracking-[0.2em] text-neutral-500 border-b border-white/10 uppercase">{h}</th>
                     ))}
+                    <th className="px-8 py-5 text-[10px] font-black tracking-[0.2em] text-neutral-500 border-b border-white/10 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.03]">
@@ -515,12 +536,24 @@ const Dashboard = () => {
                                 </pre>
                               </div>
                             ) : (
-                              <span className="text-xs text-neutral-400 group-hover:text-neutral-200 transition-colors leading-relaxed break-words">
+                              <button
+                                onClick={() => setSelectedSubmission(sub)}
+                                className="text-left text-xs text-neutral-400 group-hover:text-neutral-200 transition-colors leading-relaxed break-all max-w-[180px] line-clamp-3 hover:text-white"
+                                title="View full submission"
+                              >
                                 {String(sub.data?.[h] || '—')}
-                              </span>
+                              </button>
                             )}
                           </td>
                         ))}
+                        <td className="px-8 py-6 align-top">
+                          <button
+                            onClick={() => setSelectedSubmission(sub)}
+                            className="text-[9px] font-black uppercase tracking-[0.2em] text-white/70 hover:text-white"
+                          >
+                            Details
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
@@ -532,6 +565,21 @@ const Dashboard = () => {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+
+      {selectedSubmission && (
+        <div className="fixed inset-0 bg-black/90 z-[1100] flex items-center justify-center p-4">
+          <div className="w-full max-w-3xl border border-white/10 bg-[#0a0a0a] max-h-[80vh] overflow-auto p-8">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-bold">Submission Details</h3>
+              <button onClick={() => setSelectedSubmission(null)} className="text-2xl text-neutral-500 hover:text-white">&times;</button>
+            </div>
+            <pre className="text-xs text-neutral-300 whitespace-pre-wrap break-words bg-black/40 border border-white/10 p-4">
+              {JSON.stringify(selectedSubmission, null, 2)}
+            </pre>
           </div>
         </div>
       )}
@@ -619,4 +667,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-
