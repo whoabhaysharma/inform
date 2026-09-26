@@ -9,6 +9,8 @@
     "trigger": "node scripts/trigger.cjs",
     "test-sub": "node scripts/test-submission.cjs",
     "dev:all": "concurrently \"npm run emulators\" \"npm run dev\"",
+    "dev:emulators": "VITE_USE_EMULATORS=true vite",
+    "backup": "node scripts/firestore-backup.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

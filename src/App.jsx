@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './components/LandingPage';
 import Dashboard from './components/Dashboard';
+import ViewerLogin from './components/ViewerLogin';
+import ViewerResponses from './components/ViewerResponses';
+import { ToastProvider } from './components/ui/Toast';
 import { auth, trackClientError } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 
@@ -51,20 +54,26 @@ const App = () => {
   }, []);
 
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route 
-          path="/app" 
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          } 
-        />
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </Router>
+    <ToastProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route 
+            path="/app" 
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            } 
+          />
+          {/* Read-only viewer access: no Firebase auth, username + password only.
+              Deliberately outside ProtectedRoute. */}
+          <Route path="/viewer/:formId/login" element={<ViewerLogin />} />
+          <Route path="/viewer/:formId/responses" element={<ViewerResponses />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Router>
+    </ToastProvider>
   );
 };
 

@@ -25,16 +25,27 @@ const functions = getFunctions(app);
 let analytics = null;
 let performance = null;
 
-// Connect to Emulators if running locally
-if (window.location.hostname === "localhost") {
-  connectAuthEmulator(auth, "http://localhost:9099");
-  connectFirestoreEmulator(db, "localhost", 8080);
-  connectFunctionsEmulator(functions, "localhost", 5001);
+// Connect to the local emulators only when explicitly asked for.
+//
+// This used to trigger on `hostname === "localhost"`, which made behaviour
+// depend on how the URL was typed: `localhost` silently switched to the
+// emulator, while `127.0.0.1` hit PRODUCTION. For a build that can create,
+// edit and delete real forms that is a dangerous default. The emulator is now
+// opt-in, and every hostname behaves the same otherwise.
+const useEmulators = import.meta.env.VITE_USE_EMULATORS === "true";
+
+if (useEmulators) {
+  connectAuthEmulator(auth, `http://${window.location.hostname}:9099`);
+  connectFirestoreEmulator(db, window.location.hostname, 8180);
+  connectFunctionsEmulator(functions, window.location.hostname, 5101);
+  console.info("[Firebase] Using local emulators.");
 }
 
 analyticsSupported()
   .then((supported) => {
-    if (supported && window.location.hostname !== "localhost") {
+    // Only report from the deployed build, so local dev sessions do not
+    // pollute production analytics.
+    if (supported && import.meta.env.PROD) {
       analytics = getAnalytics(app);
       performance = getPerformance(app);
       logEvent(analytics, "inform_app_loaded");

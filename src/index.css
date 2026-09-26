@@ -39,6 +39,35 @@
   body {
     @apply bg-black text-white antialiased selection:bg-white selection:text-black;
   }
+
+  /*
+   * Tailwind's `outline-none` leaves keyboard users with no focus indicator,
+   * which is disorienting in a mostly-dark UI where the only other affordance
+   * is a subtle border change. These element selectors are more specific than a
+   * single utility class, so they still apply where `outline-none` is used.
+   */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline-offset: 2px;
+  }
+
+  /* Respect users who have asked for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 .custom-scrollbar::-webkit-scrollbar {

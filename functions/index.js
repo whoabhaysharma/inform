@@ -5,6 +5,16 @@ const { db, auth } = require("./config");
 
 const { handleWebhook } = require("./handlers/webhook");
 const { processSingleSubmission } = require("./handlers/processor");
+const {
+  viewerLogin,
+  viewerGetFormMeta,
+  viewerGetResponses,
+  ownerGeneratePassword,
+  ownerCreateCredential,
+  ownerListCredentials,
+  ownerResetCredential,
+  ownerDeleteCredential,
+} = require("./handlers/viewerApi");
 
 // ⚡ WEBHOOK HANDLER
 exports.webhookHandler = onRequest({ cors: true, invoker: 'public' }, handleWebhook);
@@ -73,3 +83,20 @@ exports.updateUserLimits = onCall({ cors: true }, async (request) => {
 
   return { success: true };
 });
+
+// 👁️ READ-ONLY VIEWER ACCESS
+// Scoped to a single form, username + password only (no Firebase account, no
+// email, no verification). All viewer reads go through these callables via the
+// Admin SDK because Firestore rules cannot verify a password — so
+// firestore.rules needs no change, and formCredentials/authRateLimits/authAudit
+// stay default-deny to clients.
+exports.viewerLogin = viewerLogin;
+exports.viewerGetFormMeta = viewerGetFormMeta;
+exports.viewerGetResponses = viewerGetResponses;
+
+// 🔑 OWNER CREDENTIAL MANAGEMENT (owner-only, enforced inside viewerApi)
+exports.ownerGeneratePassword = ownerGeneratePassword;
+exports.ownerCreateCredential = ownerCreateCredential;
+exports.ownerListCredentials = ownerListCredentials;
+exports.ownerResetCredential = ownerResetCredential;
+exports.ownerDeleteCredential = ownerDeleteCredential;

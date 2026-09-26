@@ -18,4 +18,15 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Cloud Functions is CommonJS on Node, so it needs node globals. Without
+    // this the browser config above flags every require/module/process as
+    // undefined, which made `npm run lint` unusable across the repo.
+    files: ['functions/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.node },
+      sourceType: 'commonjs',
+    },
+  },
 ])
