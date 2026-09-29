@@ -187,9 +187,9 @@ const SubmissionsTable = ({
             }`}
       </p>
 
-      <div className="custom-scrollbar overflow-x-auto border border-white/5 bg-[#0a0a0a]">
+      <div className="custom-scrollbar overflow-x-auto border border-white/5 bg-[#0a0a0a] focus-within:border-white/15 transition-colors">
         <table className="w-full border-collapse text-left">
-          <thead>
+          <thead className="sticky top-0 z-10 bg-[#0a0a0a]">
             <tr>
               {[
                 { key: 'timestamp', label: 'Date & Time' },

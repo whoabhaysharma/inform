@@ -116,30 +116,37 @@ const Modal = ({
         aria-modal="true"
         aria-labelledby={labelledBy}
         className={`${size} ${
-          height ? 'h-[85vh] flex flex-col' : 'max-h-[90vh] overflow-y-auto'
-        } custom-scrollbar relative bg-[#0a0a0a] border border-white/5 shadow-2xl p-6 sm:p-10 lg:p-12`}
+          height
+            ? 'h-[92vh] sm:h-[85vh] flex flex-col min-h-0 overflow-hidden'
+            : 'max-h-[92vh] sm:max-h-[90vh] flex flex-col min-h-0'
+        } custom-scrollbar relative bg-[#0a0a0a] border border-white/5 shadow-2xl`}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close dialog"
-          className={`${BTN_GHOST} absolute top-5 right-5 sm:top-8 sm:right-8 text-3xl font-light leading-none`}
+          className={`${BTN_GHOST} absolute top-4 right-4 sm:top-6 sm:right-6 z-10 text-3xl font-light leading-none`}
         >
           <span aria-hidden="true">&times;</span>
         </button>
 
         {(title || subtitle) && (
-          <header className="mb-8 sm:mb-12 pr-10">
+          <header className="shrink-0 px-6 sm:px-10 lg:px-12 pt-6 sm:pt-10 pb-5 sm:pb-8 pr-14 border-b border-white/5">
             {title && (
               <h2 id={labelledBy} className="text-2xl sm:text-3xl font-bold tracking-tighter">
                 {title}
               </h2>
             )}
-            {subtitle && <p className={`${LABEL} text-neutral-500 mt-2`}>{subtitle}</p>}
+            {subtitle && <p className={`${LABEL} text-neutral-500 mt-2 break-words`}>{subtitle}</p>}
           </header>
         )}
 
-        {children}
+        {/* min-h-0 + overflow-y-auto is what actually makes the body scroll inside
+            a fixed-height panel; without it flex children just overflow and get
+            clipped by the dialog instead of being reachable. */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain custom-scrollbar px-6 sm:px-10 lg:px-12 pb-6 sm:pb-10 lg:pb-12">
+          {children}
+        </div>
       </div>
     </div>
   );
