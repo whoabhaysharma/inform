@@ -46,14 +46,23 @@ const Dashboard = () => {
         const userRef = doc(db, 'users', u.uid);
         const userDoc = await getDoc(userRef);
         if (userDoc.exists()) {
-          setUserProfile(userDoc.data());
+          const existingProfile = userDoc.data();
+          // Older accounts were created with 0/0 limits, which blocks form creation.
+          // Promote those legacy accounts to usable defaults once.
+          if ((existingProfile.formLimit || 0) === 0 && (existingProfile.requestLimitPerForm || 0) === 0) {
+            const upgradedProfile = { ...existingProfile, formLimit: 3, requestLimitPerForm: 100 };
+            await updateDoc(userRef, { formLimit: 3, requestLimitPerForm: 100 });
+            setUserProfile(upgradedProfile);
+          } else {
+            setUserProfile(existingProfile);
+          }
         } else {
           // Default limits for new users, admins can edit this in Firestore
           const initialProfile = {
             uid: u.uid,
             email: u.email,
-            formLimit: 0,
-            requestLimitPerForm: 0
+            formLimit: 3,
+            requestLimitPerForm: 100
           };
           await setDoc(userRef, initialProfile);
           setUserProfile(initialProfile);
